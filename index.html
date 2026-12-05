@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Aplikasi pengguna Smart Parking IoT untuk melihat ketersediaan slot, riwayat parkir, pembayaran, dan ulasan."
+    />
+    <title>Smart Parking - Pengguna</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="loginView" class="login-view d-flex align-items-center justify-content-center p-4">
+      <section class="login-card">
+        <form id="loginForm" class="login-form">
+          <div class="text-center mb-4">
+            <h1 class="login-title">Smart Parking IoT</h1>
+            <p class="login-subtitle mb-0">Login User</p>
+          </div>
+          <div class="mb-3">
+            <label for="username" class="form-label">Username :</label>
+            <input id="username" name="username" class="form-control user-input" type="text"
+              placeholder="isi username" autocomplete="username" required />
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label">Password :</label>
+            <input id="password" name="password" class="form-control user-input" type="password"
+              placeholder="isi password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn login-submit w-100">Login</button>
+        </form>
+      </section>
+    </main>
+
+    <div id="appShell" class="app-shell d-none">
+      <header class="app-header">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <span class="brand-name">Smart Parking</span>
+          <span class="connection-status">
+            <span class="connection-indicator"><img src="assets/connected.svg" alt="" /></span>
+            <span>Terkoneksi</span>
+          </span>
+        </div>
+        <h1 id="pageTitle" class="page-title">Beranda</h1>
+      </header>
+
+      <main class="page-content">
+        <section id="homePage" class="page-view" aria-labelledby="pageTitle">
+          <div class="availability-banner glass-panel mb-3">
+            <div id="availableCount" class="availability-count">10 slot tersedia</div>
+            <p class="mb-0">Di area parkir • Lokasi berdasarkan GPS</p>
+          </div>
+          <label class="search-control mb-3" for="slotSearch">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="slotSearch" type="search" class="form-control"
+              placeholder="Cari blok atau area..." autocomplete="off" />
+          </label>
+          <div class="parking-map glass-panel">
+            <div class="mb-3">
+              <h2 class="panel-title mb-1">Blok parkir</h2>
+              <p class="panel-subtitle mb-0">Status ketersediaan tiap slot</p>
+            </div>
+            <div id="availableSlotGrid" class="available-slot-grid" aria-live="polite"></div>
+            <div class="parking-lane"><span>Jalur kendaraan</span></div>
+            <div id="availableSlotGridSecond" class="available-slot-grid" aria-live="polite"></div>
+            <div class="parking-legend">
+              <span class="legend-dot"></span>
+              <span>Hijau menandakan slot tersedia</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="historyPage" class="page-view d-none" aria-labelledby="pageTitle">
+          <article class="history-card glass-panel">
+            <div class="history-topline">
+              <span class="history-car-icon figma-icon icon-32"><img src="assets/car.svg" alt="" /></span>
+              <div class="min-w-0">
+                <h2>Gedung Utama (Blok A-03)</h2>
+                <p>16 Okt 2026, 14:15 WIB</p>
+              </div>
+            </div>
+            <div class="history-bottomline">
+              <span>1 jam 30 menit</span><span class="history-status">Selesai</span>
+            </div>
+          </article>
+          <article class="history-card glass-panel">
+            <div class="history-topline">
+              <span class="history-car-icon figma-icon icon-32"><img src="assets/car.svg" alt="" /></span>
+              <div class="min-w-0">
+                <h2>Basement 1 (Blok B-12)</h2>
+                <p>15 Okt 2026, 09:30 WIB</p>
+              </div>
+            </div>
+            <div class="history-bottomline">
+              <span>2 jam 15 menit</span><span class="history-status">Selesai</span>
+            </div>
+          </article>
+          <article class="history-card glass-panel">
+            <div class="history-topline">
+              <span class="history-car-icon figma-icon icon-32"><img src="assets/car.svg" alt="" /></span>
+              <div class="min-w-0">
+                <h2>Area Parkir Luar (Blok C-05)</h2>
+                <p>14 Okt 2026, 11:00 WIB</p>
+              </div>
+            </div>
+            <div class="history-bottomline">
+              <span>45 menit</span><span class="history-status">Selesai</span>
+            </div>
+          </article>
+        </section>
+
+        <section id="qrisPage" class="page-view d-none" aria-labelledby="pageTitle">
+          <div class="qris-panel glass-panel">
+            <h2 class="panel-title mb-1">Pindai kode QRIS</h2>
+            <p class="panel-subtitle mb-3">Scan kode QRIS di area parkir untuk melihat tagihan.</p>
+            <div class="scanner-frame" aria-label="Area pemindai QRIS">
+              <video id="cameraPreview" class="camera-preview d-none" autoplay playsinline></video>
+              <img class="scanner-corners" src="assets/scanner-corners.svg" alt="" />
+              <span class="scanner-content">
+                <span class="figma-icon scanner-code-icon"><img src="assets/scanner-qris.svg" alt="" /></span>
+                <strong id="scannerStatus">Siap memindai</strong>
+                <span id="scannerDescription">Kamera belum aktif</span>
+              </span>
+            </div>
+          </div>
+          <button id="startScanButton" type="button" class="btn primary-action w-100 mt-3">Mulai Pindai</button>
+          <button id="galleryButton" type="button" class="btn secondary-action w-100 mt-2">
+            <span class="figma-icon gallery-icon"><img src="assets/gallery.svg" alt="" /></span>
+            <span>Pilih dari Galeri</span>
+          </button>
+          <input id="galleryInput" class="visually-hidden" type="file" accept="image/*" />
+          <p class="qris-note">
+            Pastikan detail tagihan sesuai sebelum<br class="d-none d-sm-inline" />
+            melanjutkan pembayaran.
+          </p>
+        </section>
+
+        <section id="reviewPage" class="page-view d-none" aria-labelledby="pageTitle">
+          <article class="review-location glass-panel">
+            <span class="history-car-icon figma-icon icon-32"><img src="assets/car.svg" alt="" /></span>
+            <div class="min-w-0">
+              <h2>Gedung Utama (Blok A-03)</h2>
+              <p>16 Okt 2026, 14:15 WIB</p>
+            </div>
+          </article>
+          <form id="reviewForm" class="review-form glass-panel">
+            <h2 class="panel-title mb-1">Bagaimana pengalaman parkirmu?</h2>
+            <p class="panel-subtitle mb-3">Berikan penilaian untuk lokasi ini.</p>
+            <div class="rating-stars" role="group" aria-label="Pilih penilaian bintang">
+              <button type="button" class="rating-star" data-rating="1" aria-label="1 bintang"><img src="assets/star.svg" alt="" /></button>
+              <button type="button" class="rating-star" data-rating="2" aria-label="2 bintang"><img src="assets/star.svg" alt="" /></button>
+              <button type="button" class="rating-star" data-rating="3" aria-label="3 bintang"><img src="assets/star.svg" alt="" /></button>
+              <button type="button" class="rating-star" data-rating="4" aria-label="4 bintang"><img src="assets/star.svg" alt="" /></button>
+              <button type="button" class="rating-star" data-rating="5" aria-label="5 bintang"><img src="assets/star.svg" alt="" /></button>
+            </div>
+            <p id="ratingPrompt" class="rating-prompt">Pilih 1–5 bintang</p>
+            <label for="reviewComment" class="review-label">Komentar (opsional)</label>
+            <textarea id="reviewComment" class="form-control review-comment"
+              placeholder="Ceritakan pengalaman parkirmu di sini..." rows="4"></textarea>
+            <button type="submit" class="btn primary-action w-100">Kirim Ulasan</button>
+            <p class="review-note mb-0">Penilaianmu membantu pengguna lain.</p>
+          </form>
+        </section>
+
+        <section id="profilePage" class="page-view d-none" aria-labelledby="pageTitle">
+          <div class="profile-summary">
+            <img class="profile-avatar" src="assets/avatar-budi.png" alt="Foto profil Budi Santoso" />
+            <h2 id="profileName" class="profile-name">Budi Santoso</h2>
+          </div>
+          <article class="profile-card glass-panel">
+            <h2 class="panel-title">Informasi Akun</h2>
+            <div class="profile-row">
+              <span class="profile-icon"><span class="figma-icon icon-28"><img src="assets/user-account.svg" alt="" /></span></span>
+              <span>Username</span><strong id="profileUsername">@budis77</strong>
+            </div>
+            <div class="profile-row">
+              <span class="profile-icon"><span class="figma-icon icon-28"><img src="assets/phone.svg" alt="" /></span></span>
+              <span>No. Telepon</span><strong id="profilePhone">0812-3456-7890</strong>
+            </div>
+          </article>
+          <article class="profile-card vehicle-card glass-panel">
+            <h2 class="panel-title">Detail Kendaraan</h2>
+            <div class="profile-row">
+              <span class="profile-icon"><span class="figma-icon icon-32"><img src="assets/car.svg" alt="" /></span></span>
+              <span>Tipe Kendaraan</span><strong id="profileVehicleType">Mobil</strong>
+            </div>
+            <div class="profile-row">
+              <span class="profile-icon"><span class="figma-icon icon-32"><img src="assets/car.svg" alt="" /></span></span>
+              <span>Nama Kendaraan</span><strong id="profileVehicleName">Toyota Avanza</strong>
+            </div>
+            <div class="profile-row">
+              <span class="profile-icon"><span class="figma-icon icon-28"><img src="assets/plate.svg" alt="" /></span></span>
+              <span>Plat Nomor</span><strong id="profilePlate" class="license-plate">L 1234 CD</strong>
+            </div>
+          </article>
+          <div class="profile-actions">
+            <button id="logoutButton" type="button" class="btn logout-action">
+              <span class="figma-icon icon-20"><img src="assets/logout.svg" alt="" /></span><span>Keluar Akun</span>
+            </button>
+            <button id="editProfileButton" type="button" class="btn edit-action"
+              data-bs-toggle="modal" data-bs-target="#editProfileModal">
+              <span class="figma-icon icon-24"><img src="assets/edit.svg" alt="" /></span><span>Edit Profil</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Navigasi pengguna">
+        <button type="button" class="nav-item" data-page="home" aria-label="Beranda">
+          <span class="figma-icon nav-icon"><img src="assets/13faf.svg" alt="" /></span><span>Beranda</span>
+        </button>
+        <button type="button" class="nav-item" data-page="history" aria-label="Riwayat">
+          <span class="figma-icon nav-icon"><img src="assets/3a71b.svg" alt="" /></span><span>Riwayat</span>
+        </button>
+        <button type="button" class="nav-item nav-item-qris" data-page="qris" aria-label="QRIS">
+          <span class="figma-icon nav-qris-icon"><img src="assets/5d528.svg" alt="" /></span><span>QRIS</span>
+        </button>
+        <button type="button" class="nav-item" data-page="review" aria-label="Ulasan">
+          <span class="figma-icon nav-icon"><img src="assets/c2de0.svg" alt="" /></span><span>Ulasan</span>
+        </button>
+        <button type="button" class="nav-item" data-page="profile" aria-label="Profil">
+          <span class="figma-icon nav-icon"><img src="assets/c6ca7.svg" alt="" /></span><span>Profil</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="editProfileModal" class="modal fade" tabindex="-1"
+      aria-labelledby="editProfileTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form id="editProfileForm" class="modal-content edit-profile-modal">
+          <div class="modal-header border-0">
+            <h2 id="editProfileTitle" class="modal-title fs-5 fw-bold">Edit Profil</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body pt-0">
+            <label for="editName" class="form-label">Nama</label>
+            <input id="editName" class="form-control mb-3" required />
+            <label for="editUsername" class="form-label">Username</label>
+            <input id="editUsername" class="form-control mb-3" required />
+            <label for="editPhone" class="form-label">No. Telepon</label>
+            <input id="editPhone" class="form-control" type="tel" required />
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn login-submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
