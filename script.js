@@ -35,7 +35,6 @@ const appShell = document.getElementById("appShell");
 const pageTitle = document.getElementById("pageTitle");
 const editProfileModal = new bootstrap.Modal(document.getElementById("editProfileModal"));
 let selectedRating = 0;
-let cameraStream = null;
 
 function showToast(message, type = "success") {
   const toast = document.createElement("div");
@@ -67,22 +66,9 @@ function setAuthenticated(isAuthenticated) {
   if (isAuthenticated) switchPage("home");
 }
 
-function stopCamera() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach((track) => track.stop());
-    cameraStream = null;
-  }
-  const preview = document.getElementById("cameraPreview");
-  preview.srcObject = null;
-  preview.classList.add("d-none");
-  document.getElementById("scannerStatus").textContent = "Siap memindai";
-  document.getElementById("scannerDescription").textContent = "Kamera belum aktif";
-}
-
 function switchPage(page) {
   if (!pageTitles[page]) return;
 
-  if (page !== "qris") stopCamera();
   document.querySelectorAll(".page-view").forEach((section) => {
     section.classList.toggle("d-none", section.id !== `${page}Page`);
   });
@@ -192,43 +178,6 @@ document.getElementById("reviewForm").addEventListener("submit", (event) => {
   showToast("Simulasi ulasan selesai; pengiriman ke server belum terhubung.", "warning");
 });
 
-document.getElementById("startScanButton").addEventListener("click", async () => {
-  const status = document.getElementById("scannerStatus");
-  const description = document.getElementById("scannerDescription");
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    status.textContent = "Kamera tidak tersedia";
-    description.textContent = "Buka halaman melalui koneksi HTTPS.";
-    showToast("Perangkat atau browser ini tidak mendukung kamera.", "warning");
-    return;
-  }
-
-  stopCamera();
-  try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: "environment" } },
-    });
-    const preview = document.getElementById("cameraPreview");
-    preview.srcObject = cameraStream;
-    preview.classList.remove("d-none");
-    status.textContent = "Kamera aktif";
-    description.textContent = "Preview aktif; QR belum diproses.";
-  } catch (error) {
-    status.textContent = "Kamera belum aktif";
-    description.textContent = "Izinkan akses kamera untuk memulai.";
-    showToast(`Kamera tidak dapat dibuka: ${error.message}`, "warning");
-  }
-});
-
-document.getElementById("galleryButton").addEventListener("click", () => {
-  document.getElementById("galleryInput").click();
-});
-
-document.getElementById("galleryInput").addEventListener("change", (event) => {
-  const file = event.currentTarget.files[0];
-  if (file) showToast(`Gambar ${file.name} dipilih untuk pratinjau.`);
-});
-
 document.getElementById("editProfileButton").addEventListener("click", () => {
   document.getElementById("editName").value = userProfile.name;
   document.getElementById("editUsername").value = userProfile.username;
@@ -249,13 +198,10 @@ document.getElementById("editProfileForm").addEventListener("submit", (event) =>
 });
 
 document.getElementById("logoutButton").addEventListener("click", () => {
-  stopCamera();
   sessionStorage.removeItem("sp_user_auth");
   setAuthenticated(false);
   document.getElementById("loginForm").reset();
 });
-
-window.addEventListener("beforeunload", stopCamera);
 
 renderAvailableSlots();
 updateProfile();
